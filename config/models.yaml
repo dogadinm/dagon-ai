@@ -1,0 +1,21 @@
+# Providers are inference servers. llama.cpp / vLLM / Ollama all use type openai_compatible.
+# When llama-server moves to the second machine, change base_url to its IP.
+providers:
+  llamacpp:
+    type: openai_compatible
+    base_url: http://127.0.0.1:8080/v1
+
+  # vllm:
+  #   type: openai_compatible
+  #   base_url: http://192.168.1.100:8000/v1
+
+# id is what the frontend sees; model is the model name on the server side.
+# llama-server with a single loaded model ignores the model field.
+models:
+  - id: local
+    name: llama.cpp (current model)
+    provider: llamacpp
+    model: local
+    context_window: 8192
+    capabilities:
+      streaming: true

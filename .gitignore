@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+models/
+llama.cpp/
+*.gguf
+config/*.local.yaml
+.env.*
+!.env.example
+!uv.lock

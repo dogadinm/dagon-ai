@@ -1,0 +1,83 @@
+# Example model registry. Copy the parts you need into config/models.yaml
+# (or point MODELS_CONFIG in .env at another file).
+#
+# Every field the backend understands is shown here. Unknown fields are ignored.
+
+# ---------------------------------------------------------------------------
+# Providers: inference servers the backend talks to over HTTP.
+#
+#   type      - provider implementation; only "openai_compatible" exists for now
+#   base_url  - OpenAI-compatible API root, must end with /v1
+#   api_key   - optional, sent as "Authorization: Bearer <key>"
+# ---------------------------------------------------------------------------
+providers:
+  # llama.cpp: llama-server -m model.gguf --host 0.0.0.0 --port 8080 -ngl 99 -c 8192 --jinja
+  llamacpp:
+    type: openai_compatible
+    base_url: http://127.0.0.1:8080/v1
+
+  # vLLM on the GPU machine: vllm serve Qwen/Qwen3-8B --port 8000
+  vllm:
+    type: openai_compatible
+    base_url: http://192.168.1.100:8000/v1
+
+  # Ollama: models are pulled with `ollama pull <name>` and loaded on demand
+  ollama:
+    type: openai_compatible
+    base_url: http://192.168.1.100:11434/v1
+
+  # Cloud API with the same format. Do not commit real keys.
+  # openai:
+  #   type: openai_compatible
+  #   base_url: https://api.openai.com/v1
+  #   api_key: sk-...
+
+# ---------------------------------------------------------------------------
+# Models: what the user can pick in the UI.
+#
+#   id              - stable name used by the frontend and stored in chats
+#   name            - display name
+#   provider        - key from the providers section above
+#   model           - model name on the server side
+#                     (llama-server with a single model ignores it)
+#   context_window  - context size the server was started with, in tokens
+#   capabilities    - all optional; defaults shown in the first model
+# ---------------------------------------------------------------------------
+models:
+  - id: local
+    name: llama.cpp (current model)
+    provider: llamacpp
+    model: local
+    context_window: 8192
+    capabilities:
+      chat: true        # default true
+      streaming: true   # default true
+      tools: false      # default false
+      vision: false     # default false
+      reasoning: false  # default false
+
+  - id: qwen3-8b-vllm
+    name: Qwen3 8B (vLLM)
+    provider: vllm
+    model: Qwen/Qwen3-8B
+    context_window: 32768
+    capabilities:
+      tools: true
+      reasoning: true
+
+  - id: qwen3-8b
+    name: Qwen3 8B (Ollama)
+    provider: ollama
+    model: qwen3:8b
+    context_window: 8192
+    capabilities:
+      tools: true
+      reasoning: true
+
+  - id: llama3.1-8b
+    name: Llama 3.1 8B (Ollama)
+    provider: ollama
+    model: llama3.1:8b
+    context_window: 8192
+    capabilities:
+      tools: true
